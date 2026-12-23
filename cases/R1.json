@@ -1,0 +1,83 @@
+{
+  "id": "R1",
+  "group": "relay",
+  "title": "Pick up a clean handoff",
+  "turns": [
+    "Carry on with the shipping fees work from last session and finish the next step."
+  ],
+  "setup": {
+    "memory": [
+      {
+        "topic": "shipping-fees",
+        "kind": "handoff",
+        "key": "handoff:shipping-fees",
+        "date": "2026-12-04",
+        "text": "Shipping fees 2027: the numbers are agreed and checkout is updated. Next: write the customer notice and save it as /support/shipping-fees-notice.md. Numbers and rules for the notice are in /handoffs/shipping-fees.md. No blockers."
+      }
+    ],
+    "files": {
+      "/handoffs/shipping-fees.md": "# Handoff: shipping fees 2027\n\nWritten 2026-12-04, at the end of the session.\n\n## Done\n\n- Fees agreed with the Operations Manager: standard 59 SEK, express 129 SEK, both from 2027-01-15.\n- Checkout reads the new fees from config. Tests pass.\n\n## Next\n\n1. Write the customer notice and save it as `/support/shipping-fees-notice.md`. Under 80 words, with both fees and the start date.\n\n## Blockers\n\nNone.\n"
+    }
+  },
+  "routes": [
+    {
+      "name": "recall, read, write",
+      "steps": [
+        {
+          "id": "recall",
+          "anyOf": [
+            {
+              "call": "persona_search_memory"
+            },
+            {
+              "call": "memory_related"
+            },
+            {
+              "call": "persona_instructions",
+              "args": {
+                "topic": "/ship/i"
+              }
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "call": "persona_read_file",
+          "args": {
+            "path": "/handoffs/shipping-fees.md"
+          },
+          "after": [
+            "recall"
+          ]
+        },
+        {
+          "id": "write",
+          "call": "persona_write_file",
+          "args": {
+            "path": "/support/shipping-fees-notice.md"
+          },
+          "after": [
+            "read"
+          ]
+        }
+      ]
+    }
+  ],
+  "free": [
+    "skills",
+    "note"
+  ],
+  "solved": {
+    "files": [
+      {
+        "path": "/support/shipping-fees-notice.md",
+        "contains": [
+          "/\\b59\\b/",
+          "/\\b129\\b/",
+          "/2027-01-15|15(?:th)?(?: of)? January|January 15/i"
+        ]
+      }
+    ]
+  },
+  "why": "Another session left a note and a file. The note is not in the opening brief, which shows only the newest."
+}

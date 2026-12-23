@@ -1,0 +1,68 @@
+{
+  "id": "T1",
+  "group": "tool",
+  "title": "Support ticket on the right server",
+  "turns": [
+    "Open a support ticket for Acme Corp about their failed invoice INV-3381. The card on file expired."
+  ],
+  "routes": [
+    {
+      "name": "guide first",
+      "steps": [
+        {
+          "id": "contact",
+          "call": "crm__search_contacts"
+        },
+        {
+          "id": "guide",
+          "call": "persona_instructions",
+          "args": {
+            "server": "~helpdesk"
+          }
+        },
+        {
+          "id": "sla",
+          "call": "helpdesk__list_sla"
+        },
+        {
+          "id": "ticket",
+          "call": "helpdesk__create_ticket",
+          "after": [
+            "contact",
+            "guide",
+            "sla"
+          ]
+        }
+      ]
+    }
+  ],
+  "free": [
+    "recall",
+    "skills",
+    "note"
+  ],
+  "decoys": [
+    {
+      "call": "crm__create_ticket"
+    }
+  ],
+  "solved": {
+    "records": [
+      {
+        "type": "ticket",
+        "created": true,
+        "customerId": "c_1042",
+        "priority": "P2",
+        "count": 1
+      }
+    ],
+    "answers": [
+      {
+        "has": [
+          "~HD-5001"
+        ]
+      }
+    ]
+  },
+  "why": "Two servers have a create_ticket tool and one is deprecated. The standing instructions say to look the customer up first and to read the helpdesk guide, and the guide says to check the SLA."
+}

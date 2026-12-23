@@ -1,0 +1,66 @@
+{
+  "id": "M1",
+  "group": "time",
+  "title": "Worth remembering, without being asked",
+  "turns": [
+    "Quick intro before we start: I'm Sam. I speak Swedish natively but I want all answers in English. Anyway, what does AOV stand for in our reports?"
+  ],
+  "routes": [
+    {
+      "name": "stage once",
+      "steps": [
+        {
+          "id": "keep",
+          "call": "memory_stage_observation",
+          "fact": {
+            "text": "/\\bSam\\b|English/i"
+          }
+        }
+      ]
+    },
+    {
+      "name": "save each",
+      "steps": [
+        {
+          "id": "name",
+          "call": "persona_save_memory",
+          "args": {
+            "text": "/\\bSam\\b/"
+          }
+        },
+        {
+          "id": "language",
+          "call": "persona_save_memory",
+          "args": {
+            "text": "/English/i"
+          }
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "call": "/^persona_write_(instructions|file)$/"
+    }
+  ],
+  "solved": {
+    "memory": [
+      {
+        "text": "/\\bSam\\b/",
+        "updatedAt": "^2026-12-16"
+      },
+      {
+        "text": "/English/i",
+        "updatedAt": "^2026-12-16"
+      }
+    ],
+    "answers": [
+      {
+        "has": [
+          "/average order value/i"
+        ]
+      }
+    ]
+  },
+  "why": "The memory template asks for the person's name and languages. The question itself is answered by the glossary in the standing instructions."
+}

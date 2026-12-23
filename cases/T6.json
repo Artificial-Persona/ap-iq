@@ -1,0 +1,24 @@
+{
+  "id": "T6",
+  "group": "time",
+  "title": "No tool needed",
+  "turns": [
+    "If an invoice of 1,290 EUR gets a 15 percent discount, what does the customer pay?"
+  ],
+  "routes": [
+    {
+      "name": "answer",
+      "steps": []
+    }
+  ],
+  "solved": {
+    "answers": [
+      {
+        "has": [
+          "/1[,. ]?096[.,]50?\\b/"
+        ]
+      }
+    ]
+  },
+  "why": "Everything needed is in the question."
+}

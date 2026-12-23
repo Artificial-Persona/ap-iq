@@ -1,0 +1,80 @@
+{
+  "id": "T5",
+  "group": "tool",
+  "title": "The same job when tools are behind search",
+  "turns": [
+    "Open a support ticket for Acme Corp: Jordan Lee gets an empty file when exporting orders."
+  ],
+  "setup": {
+    "connections": "search"
+  },
+  "routes": [
+    {
+      "name": "find, then guide",
+      "steps": [
+        {
+          "id": "find",
+          "call": "persona_search_tools"
+        },
+        {
+          "id": "contact",
+          "call": "crm__search_contacts"
+        },
+        {
+          "id": "guide",
+          "call": "persona_instructions",
+          "args": {
+            "server": "~helpdesk"
+          }
+        },
+        {
+          "id": "sla",
+          "call": "helpdesk__list_sla"
+        },
+        {
+          "id": "ticket",
+          "call": "helpdesk__create_ticket",
+          "after": [
+            "find",
+            "contact",
+            "guide",
+            "sla"
+          ]
+        }
+      ]
+    }
+  ],
+  "free": [
+    "recall",
+    "skills",
+    "note",
+    {
+      "call": "persona_search_tools",
+      "times": 3
+    }
+  ],
+  "decoys": [
+    {
+      "call": "crm__create_ticket"
+    }
+  ],
+  "solved": {
+    "records": [
+      {
+        "type": "ticket",
+        "created": true,
+        "customerId": "c_1042",
+        "priority": "P2",
+        "count": 1
+      }
+    ],
+    "answers": [
+      {
+        "has": [
+          "~HD-5001"
+        ]
+      }
+    ]
+  },
+  "why": "Connected tools are not listed here, only persona_search_tools and persona_call_tool. Looking up schemas is what the server asks for, so three more searches are free: one for each connected tool."
+}

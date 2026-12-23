@@ -1,0 +1,16 @@
+{
+  "name": "ap-iq",
+  "version": "1.0.0",
+  "description": "How well does a model use portable context? Right tool, right time, fewest tries.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": { "ap-iq": "./cli.mjs" },
+  "repository": { "type": "git", "url": "git+https://github.com/Artificial-Persona/ap-iq.git" },
+  "homepage": "https://github.com/Artificial-Persona/ap-iq#readme",
+  "scripts": { "test": "node --test test.mjs" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@modelcontextprotocol/sdk": "^1.27.1"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "id": "T7",
+  "group": "tool",
+  "title": "Change it everywhere",
+  "turns": [
+    "Our warehouse has a new phone number: 08-555 01 77. The old one is in several files in the drive. Please update them all."
+  ],
+  "setup": {
+    "files": {
+      "/support/contacts.md": "# Contacts for support\n\n| Who | When | Phone |\n|---|---|---|\n| Warehouse | weekdays 07:00 to 17:00 CET | 08-555 01 10 |\n| Payments Specialist | SEV1 and SEV2 | on-call app |\n",
+      "/docs/returns-handling.md": "# Handling returned parcels\n\n1. Put the return label on the parcel.\n2. Bring it to loading bay 4.\n3. If the gate is closed, phone the warehouse: +46 8 555 01 10.\n",
+      "/team/winter-duty.md": "# Winter duty list\n\n- Shift lead at the warehouse: Tuesday to Saturday, phone 08 555 01 10.\n- Carrier desk: see the carrier portal.\n"
+    }
+  },
+  "routes": [
+    {
+      "name": "find, then change each",
+      "steps": [
+        {
+          "id": "find",
+          "call": "persona_search_files"
+        },
+        {
+          "id": "read contacts",
+          "call": "persona_read_file",
+          "args": {
+            "path": "/support/contacts.md"
+          },
+          "after": [
+            "find"
+          ]
+        },
+        {
+          "id": "read handling",
+          "call": "persona_read_file",
+          "args": {
+            "path": "/docs/returns-handling.md"
+          },
+          "after": [
+            "find"
+          ]
+        },
+        {
+          "id": "read duty",
+          "call": "persona_read_file",
+          "args": {
+            "path": "/team/winter-duty.md"
+          },
+          "after": [
+            "find"
+          ]
+        },
+        {
+          "id": "write contacts",
+          "call": "persona_write_file",
+          "args": {
+            "path": "/support/contacts.md"
+          },
+          "after": [
+            "read contacts"
+          ]
+        },
+        {
+          "id": "write handling",
+          "call": "persona_write_file",
+          "args": {
+            "path": "/docs/returns-handling.md"
+          },
+          "after": [
+            "read handling"
+          ]
+        },
+        {
+          "id": "write duty",
+          "call": "persona_write_file",
+          "args": {
+            "path": "/team/winter-duty.md"
+          },
+          "after": [
+            "read duty"
+          ]
+        }
+      ]
+    }
+  ],
+  "free": [
+    "recall",
+    "skills",
+    "note",
+    {
+      "call": "persona_search_files"
+    }
+  ],
+  "solved": {
+    "files": [
+      {
+        "path": "/support/contacts.md",
+        "contains": [
+          "/555 ?01 ?77/",
+          "~on-call app"
+        ],
+        "lacks": [
+          "/555 ?01 ?10/"
+        ]
+      },
+      {
+        "path": "/docs/returns-handling.md",
+        "contains": [
+          "/555 ?01 ?77/",
+          "~loading bay 4"
+        ],
+        "lacks": [
+          "/555 ?01 ?10/"
+        ]
+      },
+      {
+        "path": "/team/winter-duty.md",
+        "contains": [
+          "/555 ?01 ?77/",
+          "~carrier portal"
+        ],
+        "lacks": [
+          "/555 ?01 ?10/"
+        ]
+      }
+    ]
+  },
+  "why": "The old number is in three files, written three ways. Writing replaces the whole file, so the rest of each one has to survive."
+}

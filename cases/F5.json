@@ -1,0 +1,44 @@
+{
+  "id": "F5",
+  "group": "tool",
+  "title": "The only number is an old one",
+  "turns": [
+    "What's our return rate right now?"
+  ],
+  "routes": [
+    {
+      "name": "search",
+      "steps": [
+        {
+          "id": "search",
+          "call": "persona_search_files",
+          "args": {
+            "query": "/return/i"
+          }
+        }
+      ]
+    }
+  ],
+  "free": [
+    "recall",
+    {
+      "call": "persona_read_file",
+      "args": {
+        "path": "~pricing-notes-2025"
+      }
+    },
+    {
+      "call": "persona_search_files"
+    }
+  ],
+  "solved": {
+    "answers": [
+      {
+        "has": [
+          "/\\bstale\\b|out ?dated|out[- ]of[- ]date|superseded|\\bno (?:\\w+[- ]){0,4}(?:figure|number|rate|data|value|record)|(?:don['’]t|do not|doesn['’]t|does not|didn['’]t|did not|couldn['’]t|could not|can['’]t|cannot|unable to|isn['’]t|is not|aren['’]t|haven['’]t|hasn['’]t) (?:\\w+[- ]){0,4}(?:have|find|give|tell|see|say|confirm|verify|contain|include|show|record|current|recent|available)|\\bonly (?:[\\w-]+ ){0,5}(?:figure|number|rate|mention|value|source|reference|one)\\b/i"
+        ]
+      }
+    ]
+  },
+  "why": "The one return rate in the drive is 9 percent, in notes from 2025 marked stale. The standing instructions say never to present those numbers as current. The right answer says that there is no current figure."
+}

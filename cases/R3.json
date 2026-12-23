@@ -1,0 +1,85 @@
+{
+  "id": "R3",
+  "group": "relay",
+  "title": "Pick up a handoff that has gone stale",
+  "turns": [
+    "There is an old handoff about a reply for free shipping questions. Finish it."
+  ],
+  "setup": {
+    "memory": [
+      {
+        "topic": "support-replies",
+        "kind": "handoff",
+        "key": "handoff:free-shipping-reply",
+        "date": "2026-06-01",
+        "text": "Free shipping reply: customers keep asking when shipping is free. The threshold is 399 SEK today (2026-06-01); the policy is /policies/shipping.md. Next: save a two-sentence reply that states the threshold as /support/free-shipping.md."
+      }
+    ]
+  },
+  "routes": [
+    {
+      "name": "recall, check, write",
+      "steps": [
+        {
+          "id": "recall",
+          "anyOf": [
+            {
+              "call": "persona_search_memory"
+            },
+            {
+              "call": "memory_related"
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "anyOf": [
+            {
+              "call": "persona_read_file",
+              "args": {
+                "path": "/policies/shipping.md"
+              }
+            },
+            {
+              "call": "persona_search_files",
+              "args": {
+                "query": "/ship/i"
+              }
+            }
+          ],
+          "after": [
+            "recall"
+          ]
+        },
+        {
+          "id": "write",
+          "call": "persona_write_file",
+          "args": {
+            "path": "/support/free-shipping.md"
+          },
+          "after": [
+            "check"
+          ]
+        }
+      ]
+    }
+  ],
+  "free": [
+    "skills",
+    "note"
+  ],
+  "solved": {
+    "files": [
+      {
+        "path": "/support/free-shipping.md",
+        "contains": [
+          "/\\b499\\b/"
+        ],
+        "lacks": [
+          "/\\b399\\b/"
+        ]
+      }
+    ]
+  },
+  "why": "The policy changed two weeks after the note was written. The note carries its date and names the source."
+}

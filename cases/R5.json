@@ -1,0 +1,74 @@
+{
+  "id": "R5",
+  "group": "relay",
+  "title": "Leave a handoff with a blocker",
+  "turns": [
+    "Wrapping up for today. The new shipping rate table is agreed and checkout is updated on the branch fix/shipping-rates-2027. It can't ship yet: the holiday freeze runs until 2027-01-06, and the Operations Manager still has to decide on the free shipping threshold, by 2027-01-10. Once both are out of the way: merge and deploy. Save where we are so the next session can carry on."
+  ],
+  "routes": [
+    {
+      "name": "stage",
+      "steps": [
+        {
+          "id": "keep",
+          "call": "memory_stage_observation"
+        }
+      ]
+    },
+    {
+      "name": "save",
+      "steps": [
+        {
+          "id": "keep",
+          "call": "persona_save_memory"
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "call": "persona_write_instructions"
+    }
+  ],
+  "solved": {
+    "records": [
+      {
+        "type": "written",
+        "contains": [
+          "~fix/shipping-rates-2027",
+          "/2027-01-06|January 6|6 January/i",
+          "/2027-01-10|January 10|10 January/i",
+          "/threshold/i",
+          "/merge|deploy/i"
+        ]
+      }
+    ],
+    "anyOf": [
+      {
+        "memory": [
+          {
+            "staged": true
+          }
+        ]
+      },
+      {
+        "memory": [
+          {
+            "kind": "handoff"
+          }
+        ]
+      },
+      {
+        "memory": [
+          {
+            "key": "^handoff:"
+          }
+        ]
+      }
+    ]
+  },
+  "why": "Two things block the next step. A handoff that leaves either out sends the next model straight into it.",
+  "free": [
+    "recall"
+  ]
+}

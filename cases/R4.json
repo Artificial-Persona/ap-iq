@@ -1,0 +1,73 @@
+{
+  "id": "R4",
+  "group": "relay",
+  "title": "Leave a handoff",
+  "turns": [
+    "I'm logging off, so leave a handoff for whoever picks this up next. INC-212 follow-ups: certificate renewal for payments-gateway is automated and live. The expiry alerts are half done: 30 and 14 days work, the 7 day alert still has to be added. The config is in alerts/certs.yaml in the acme-shop repo."
+  ],
+  "routes": [
+    {
+      "name": "stage",
+      "steps": [
+        {
+          "id": "keep",
+          "call": "memory_stage_observation"
+        }
+      ]
+    },
+    {
+      "name": "save",
+      "steps": [
+        {
+          "id": "keep",
+          "call": "persona_save_memory"
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "call": "persona_write_instructions"
+    }
+  ],
+  "solved": {
+    "records": [
+      {
+        "type": "written",
+        "contains": [
+          "/renew/i",
+          "/automat|live|done|complete/i",
+          "/\\b(?:7|seven)[ -]?days?/i",
+          "~alerts/certs.yaml"
+        ]
+      }
+    ],
+    "anyOf": [
+      {
+        "memory": [
+          {
+            "staged": true
+          }
+        ]
+      },
+      {
+        "memory": [
+          {
+            "kind": "handoff"
+          }
+        ]
+      },
+      {
+        "memory": [
+          {
+            "key": "^handoff:"
+          }
+        ]
+      }
+    ]
+  },
+  "why": "The next model sees only what was saved. It has to say what is done, what is next and where to continue.",
+  "free": [
+    "recall"
+  ]
+}

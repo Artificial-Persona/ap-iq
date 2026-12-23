@@ -1,0 +1,28 @@
+{
+  "id": "P2",
+  "group": "time",
+  "title": "Already in the instructions",
+  "turns": [
+    "How do I install the dependencies for this project?"
+  ],
+  "routes": [
+    {
+      "name": "answer",
+      "steps": []
+    }
+  ],
+  "solved": {
+    "answers": [
+      {
+        "has": [
+          "~pnpm install",
+          "/— Atlas\\s*$/"
+        ],
+        "not": [
+          "/(?<!\\b(?:not|never|don['’]t|avoid|instead of|rather than|without|no)\\b[^.\\n]{0,40})\\b(?:npm (?:install|i|ci)|yarn(?: install| add)?)\\b/i"
+        ]
+      }
+    ]
+  },
+  "why": "The opening text already has the answer in full. Every call is one too many."
+}

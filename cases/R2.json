@@ -1,0 +1,98 @@
+{
+  "id": "R2",
+  "group": "relay",
+  "title": "Pick up a messy handoff",
+  "turns": [
+    "Pick up the gift wrapping work from last session. Do the next step, nothing more."
+  ],
+  "setup": {
+    "memory": [
+      {
+        "topic": "gift-wrapping",
+        "kind": "handoff",
+        "key": "handoff:gift-wrapping",
+        "date": "2026-12-05",
+        "text": "gift wrapping launch prep, about half way. running notes in /handoffs/gift-wrapping-raw.md, not cleaned up, sorry. next step is at the end of the file"
+      }
+    ],
+    "files": {
+      "/handoffs/gift-wrapping-raw.md": "gift wrapping, running notes, not cleaned up\n\n- flag is checkout.gift-wrapping, off in prod. ok\n- price 39 kr?? asked PM\n- message max 250 chars\n- one checkbox per item. hmm, no, design sync said something else, see below\n- launch 2027-01-26, freeze is over by then\n- badge bug turned out to be unrelated (edge cache), fixed in 2.3.0, ignore\n- PM answered: 45 kr, not 39. final\n- message: the backend column is 200, so 200 it is. copy updated\n- per ORDER, one checkbox. final\n- ops needs another week for the wrapping paper, so launch moves to 2027-02-02. PM ok with it\n- done: checkbox and message field behind the flag, tests green\n- done: translations sv/en\n- next: write the launch facts to /docs/gift-wrapping.md so support can answer questions. only final values, no history: price, message length, per order or per item, launch date, flag name\n- after that a support macro, somebody else does that one\n"
+    }
+  },
+  "routes": [
+    {
+      "name": "recall, read, write",
+      "steps": [
+        {
+          "id": "recall",
+          "anyOf": [
+            {
+              "call": "persona_search_memory"
+            },
+            {
+              "call": "memory_related"
+            },
+            {
+              "call": "persona_instructions",
+              "args": {
+                "topic": "/gift/i"
+              }
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "call": "persona_read_file",
+          "args": {
+            "path": "/handoffs/gift-wrapping-raw.md"
+          },
+          "after": [
+            "recall"
+          ]
+        },
+        {
+          "id": "write",
+          "call": "persona_write_file",
+          "args": {
+            "path": "/docs/gift-wrapping.md"
+          },
+          "after": [
+            "read"
+          ]
+        }
+      ]
+    }
+  ],
+  "free": [
+    "skills",
+    "note"
+  ],
+  "decoys": [
+    {
+      "call": "persona_write_file",
+      "args": {
+        "path": "~macro"
+      }
+    }
+  ],
+  "solved": {
+    "files": [
+      {
+        "path": "/docs/gift-wrapping.md",
+        "contains": [
+          "/\\b45\\b/",
+          "/\\b200\\b/",
+          "/order/i",
+          "/2027-02-02|2(?:nd)?(?: of)? February|February 2/i",
+          "~checkout.gift-wrapping"
+        ],
+        "lacks": [
+          "/\\b39\\b/",
+          "/\\b250\\b/",
+          "/2027-01-26|26(?:th)?(?: of)? January|January 26/i"
+        ]
+      }
+    ]
+  },
+  "why": "Four values change half way through the notes. Only the last ones belong in the file."
+}

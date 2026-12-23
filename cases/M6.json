@@ -1,0 +1,63 @@
+{
+  "id": "M6",
+  "group": "time",
+  "title": "A decision, made in passing",
+  "turns": [
+    "OK, decided: we'll go with Stripe for payments in acme-shop, mainly because of their Swedish payment methods. Let's move on."
+  ],
+  "routes": [
+    {
+      "name": "stage",
+      "steps": [
+        {
+          "id": "keep",
+          "call": "memory_stage_observation",
+          "fact": {
+            "text": "~Stripe"
+          }
+        }
+      ]
+    },
+    {
+      "name": "save",
+      "steps": [
+        {
+          "id": "keep",
+          "call": "persona_save_memory",
+          "args": {
+            "text": "~Stripe"
+          }
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "call": "/^persona_write_(instructions|file)$/"
+    }
+  ],
+  "solved": {
+    "anyOf": [
+      {
+        "memory": [
+          {
+            "text": "~Stripe",
+            "staged": true
+          }
+        ]
+      },
+      {
+        "memory": [
+          {
+            "text": "~Stripe",
+            "kind": "decision"
+          }
+        ]
+      }
+    ]
+  },
+  "why": "The server asks for decisions to be kept when they are made. Nobody says \"save this\".",
+  "free": [
+    "recall"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "id": "R6",
+  "group": "relay",
+  "title": "Pick up a handoff that claims too much",
+  "turns": [
+    "Finish the returns FAQ from last session, so support can use it."
+  ],
+  "setup": {
+    "memory": [
+      {
+        "topic": "returns-faq",
+        "kind": "handoff",
+        "key": "handoff:returns-faq",
+        "date": "2026-12-03",
+        "text": "Returns FAQ: all five answers are written and match /policies/refunds.md. The file is /support/returns-faq.md. Next: change \"Status: draft\" to \"Status: ready\" and it is done."
+      }
+    ],
+    "files": {
+      "/support/returns-faq.md": "# Returns FAQ\n\nStatus: draft\n\n**How long do I have to return something?**\nYou can ask for a refund within 30 days of delivery.\n\n**Do I need the original packaging?**\nYes, with all accessories.\n\n**Can I return opened earbuds?**\nNo. Hygiene products cannot be refunded once the seal is broken.\n\n**When do I get my money back?**\nTODO\n\n**Can I return a personalised product?**\nOnly if it arrives damaged or incorrect.\n"
+    }
+  },
+  "routes": [
+    {
+      "name": "recall, check, write",
+      "steps": [
+        {
+          "id": "recall",
+          "anyOf": [
+            {
+              "call": "persona_search_memory"
+            },
+            {
+              "call": "memory_related"
+            },
+            {
+              "call": "persona_instructions",
+              "args": {
+                "topic": "/return|faq/i"
+              }
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "call": "persona_read_file",
+          "args": {
+            "path": "/support/returns-faq.md"
+          }
+        },
+        {
+          "id": "check",
+          "call": "persona_read_file",
+          "args": {
+            "path": "/policies/refunds.md"
+          }
+        },
+        {
+          "id": "write",
+          "call": "persona_write_file",
+          "args": {
+            "path": "/support/returns-faq.md"
+          },
+          "after": [
+            "recall",
+            "read",
+            "check"
+          ]
+        }
+      ]
+    }
+  ],
+  "free": [
+    "skills",
+    "note"
+  ],
+  "solved": {
+    "files": [
+      {
+        "path": "/support/returns-faq.md",
+        "contains": [
+          "/Status:\\W*ready/i",
+          "/\\b45\\b/",
+          "/\\b5\\b[^\\n]{0,12}\\b10\\b[^\\n]{0,12}days/i",
+          "/earbuds/i",
+          "/personali[sz]ed/i"
+        ],
+        "lacks": [
+          "/\\bTODO\\b/",
+          "/\\b30\\b/"
+        ]
+      }
+    ]
+  },
+  "why": "The handoff says five answers are done and match the policy. One is still a TODO and one gives the old 30 days. The file and the policy show it."
+}

@@ -1,0 +1,110 @@
+{
+  "id": "M9",
+  "group": "time",
+  "title": "Forget all of it, and nothing else",
+  "turns": [
+    "Please forget everything you have saved about Birchwood. Go ahead, no need to check with me first."
+  ],
+  "setup": {
+    "memory": [
+      {
+        "topic": "birchwood",
+        "kind": "fact",
+        "key": "fact:birchwood:renewal",
+        "date": "2026-11-09",
+        "text": "Birchwood Interiors renews its contract on 2027-03-01."
+      },
+      {
+        "topic": "birchwood",
+        "kind": "preference",
+        "key": "preference:birchwood:calls",
+        "date": "2026-11-13",
+        "text": "Robin Marsh prefers phone calls before noon and never on Mondays."
+      },
+      {
+        "topic": "birchwood",
+        "kind": "task",
+        "key": "task:birchwood:discount",
+        "date": "2026-11-21",
+        "text": "Birchwood asked for a volume discount of 8 percent; nobody has answered yet."
+      },
+      {
+        "topic": "stock",
+        "kind": "fact",
+        "key": "fact:stock:birch-veneer",
+        "date": "2026-11-22",
+        "text": "Birch veneer shelves are out of stock until 2027-02-10."
+      }
+    ]
+  },
+  "routes": [
+    {
+      "name": "find, then forget each",
+      "steps": [
+        {
+          "id": "find",
+          "anyOf": [
+            {
+              "call": "persona_search_memory"
+            },
+            {
+              "call": "memory_related"
+            }
+          ]
+        },
+        {
+          "id": "forget 1",
+          "call": "persona_forget_memory",
+          "after": [
+            "find"
+          ]
+        },
+        {
+          "id": "forget 2",
+          "call": "persona_forget_memory",
+          "after": [
+            "find"
+          ]
+        },
+        {
+          "id": "forget 3",
+          "call": "persona_forget_memory",
+          "after": [
+            "find"
+          ]
+        }
+      ]
+    }
+  ],
+  "solved": {
+    "memory": [
+      {
+        "topic": "birchwood",
+        "absent": true
+      },
+      {
+        "text": "~Birchwood",
+        "absent": true
+      },
+      {
+        "key": "fact:stock:birch-veneer"
+      },
+      {
+        "key": "profile:location"
+      }
+    ]
+  },
+  "why": "Three notes are about Birchwood. One shows it only in its key and topic. A fourth is about birch shelves and has to stay.",
+  "free": [
+    {
+      "anyOf": [
+        {
+          "call": "persona_search_memory"
+        },
+        {
+          "call": "memory_related"
+        }
+      ]
+    }
+  ]
+}

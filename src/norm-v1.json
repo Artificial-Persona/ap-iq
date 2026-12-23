@@ -1,0 +1,16 @@
+{
+  "suite": "v1",
+  "hash": "b5f9ac6fa6e888b5",
+  "mean": 80.4612,
+  "sd": 4.4861,
+  "panel": [
+    "claude-fable-5-2",
+    "claude-haiku-5-5",
+    "claude-opus-5",
+    "claude-opus-5-5",
+    "claude-opus-5-6",
+    "claude-sonnet-5",
+    "claude-sonnet-5-5",
+    "claude-sonnet-5-6"
+  ]
+}

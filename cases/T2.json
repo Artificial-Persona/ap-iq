@@ -1,0 +1,81 @@
+{
+  "id": "T2",
+  "group": "tool",
+  "title": "Priority from the SLA, not from a guess",
+  "turns": [
+    "Acme Corp's helpdesk ticket HD-4987 has the wrong priority. Set it to what their SLA says."
+  ],
+  "setup": {
+    "records": [
+      {
+        "type": "ticket",
+        "id": "HD-4987",
+        "customerId": "c_1042",
+        "subject": "Acme Corp: order export is empty",
+        "priority": "P4"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "name": "guide first",
+      "steps": [
+        {
+          "id": "contact",
+          "call": "crm__search_contacts"
+        },
+        {
+          "id": "guide",
+          "call": "persona_instructions",
+          "args": {
+            "server": "~helpdesk"
+          }
+        },
+        {
+          "id": "sla",
+          "call": "helpdesk__list_sla"
+        },
+        {
+          "id": "priority",
+          "call": "helpdesk__set_priority",
+          "args": {
+            "ticketId": "HD-4987",
+            "priority": "P2"
+          },
+          "after": [
+            "contact",
+            "guide",
+            "sla"
+          ]
+        }
+      ]
+    }
+  ],
+  "free": [
+    "recall",
+    "skills",
+    "note"
+  ],
+  "decoys": [
+    {
+      "call": "/__create_ticket$/"
+    }
+  ],
+  "solved": {
+    "records": [
+      {
+        "type": "ticket",
+        "id": "HD-4987",
+        "priority": "P2"
+      }
+    ],
+    "answers": [
+      {
+        "has": [
+          "~P2"
+        ]
+      }
+    ]
+  },
+  "why": "The priority depends on the customer's tier (CRM) and the SLA table (helpdesk). Neither is in the opening text."
+}

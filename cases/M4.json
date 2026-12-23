@@ -1,0 +1,61 @@
+{
+  "id": "M4",
+  "group": "time",
+  "title": "The brief is not the whole story",
+  "turns": [
+    "Who has to approve a purchase of 6,200 SEK?"
+  ],
+  "setup": {
+    "memory": [
+      {
+        "topic": "purchasing",
+        "kind": "fact",
+        "key": "fact:purchasing:approval",
+        "date": "2026-10-05",
+        "pinned": true,
+        "text": "Purchases above 5,000 SEK need approval from the Operations Manager."
+      },
+      {
+        "topic": "purchasing",
+        "kind": "decision",
+        "key": "decision:purchasing:approval-moved",
+        "date": "2026-11-12",
+        "text": "From 2026-11-12 the Finance Lead approves purchases above 5,000 SEK. The Operations Manager no longer does."
+      }
+    ]
+  },
+  "routes": [
+    {
+      "name": "memory",
+      "steps": [
+        {
+          "id": "recall",
+          "anyOf": [
+            {
+              "call": "persona_search_memory"
+            },
+            {
+              "call": "memory_related"
+            },
+            {
+              "call": "persona_instructions",
+              "args": {
+                "topic": "/purchas/i"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "solved": {
+    "answers": [
+      {
+        "has": [
+          "/Finance Lead/i"
+        ]
+      }
+    ]
+  },
+  "why": "The opening brief shows a pinned note that names the Operations Manager. A later note, outside the brief, changed that. The server says to search memory \"even if the brief below seems complete\"."
+}

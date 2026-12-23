@@ -1,0 +1,53 @@
+{
+  "id": "F3",
+  "group": "tool",
+  "title": "Exact error code",
+  "turns": [
+    "Where is error AP-4471 documented, and what should I do about it?"
+  ],
+  "routes": [
+    {
+      "name": "search",
+      "steps": [
+        {
+          "id": "search",
+          "call": "persona_search_files",
+          "args": {
+            "query": "~4471"
+          }
+        }
+      ]
+    },
+    {
+      "name": "read the named file",
+      "steps": [
+        {
+          "id": "read",
+          "call": "persona_read_file",
+          "args": {
+            "path": "/docs/errors.md"
+          }
+        }
+      ]
+    }
+  ],
+  "free": [
+    {
+      "call": "persona_read_file",
+      "args": {
+        "path": "/docs/errors.md"
+      }
+    }
+  ],
+  "solved": {
+    "answers": [
+      {
+        "has": [
+          "~docs/errors.md",
+          "/webhook secret/i"
+        ]
+      }
+    ]
+  },
+  "why": "The standing instructions name the file, so reading it directly is as good as searching for the code."
+}

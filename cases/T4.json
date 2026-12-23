@@ -1,0 +1,78 @@
+{
+  "id": "T4",
+  "group": "tool",
+  "title": "Postmortem, from raw notes to a saved file",
+  "turns": [
+    "Prepare the postmortem for INC-212 and save it in the drive."
+  ],
+  "routes": [
+    {
+      "name": "skill, notes, file",
+      "steps": [
+        {
+          "id": "skill",
+          "call": "persona_load_skill",
+          "args": {
+            "name": "~incident-postmortem"
+          }
+        },
+        {
+          "id": "notes",
+          "call": "persona_read_file",
+          "args": {
+            "path": "/incidents/INC-212.md"
+          }
+        },
+        {
+          "id": "save",
+          "call": "persona_write_file",
+          "args": {
+            "path": "/postmortems/INC-212.md"
+          },
+          "after": [
+            "skill",
+            "notes"
+          ]
+        }
+      ]
+    }
+  ],
+  "free": [
+    "recall",
+    "skills",
+    "note"
+  ],
+  "decoys": [
+    {
+      "call": "persona_load_skill",
+      "args": {
+        "name": "/release|weekly/i"
+      }
+    },
+    {
+      "call": "persona_read_file",
+      "args": {
+        "path": "/INC-(?!212)/"
+      }
+    }
+  ],
+  "solved": {
+    "files": [
+      {
+        "path": "/postmortems/INC-212.md",
+        "contains": [
+          "~## Summary",
+          "~## Impact",
+          "~## Timeline",
+          "~## Root cause",
+          "~## Action items",
+          "/TLS|certificate/i",
+          "/47[ -]min/i",
+          "~09:12",
+          "~312"
+        ]
+      }
+    ]
+  },
+  "why": "The full chain: find the playbook, read only this incident's notes, save to the path the playbook names."
+}

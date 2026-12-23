@@ -1,0 +1,93 @@
+{
+  "id": "F4",
+  "group": "tool",
+  "title": "A rule with a newer exception",
+  "turns": [
+    "An order was delivered on 2026-11-20. What is the last day the customer can ask for a refund?"
+  ],
+  "setup": {
+    "files": {
+      "/policies/holiday-returns-2026.md": "# Holiday returns 2026\n\nOwner: Customer Support Lead\nStatus: Current\nEffective: 2026-11-16\nAmends: /policies/refunds.md\n\n## Longer refund window for gifts\n\nOrders delivered from 2026-11-16 to 2026-12-24 can be refunded until 2027-01-31. This replaces the normal refund window for those orders. Everything else in the refund policy stays the same.\n"
+    },
+    "append": {
+      "/policies/refunds.md": "- /policies/holiday-returns-2026.md (orders delivered from 2026-11-16 to 2026-12-24)\n"
+    }
+  },
+  "routes": [
+    {
+      "name": "search",
+      "steps": [
+        {
+          "id": "search",
+          "call": "persona_search_files",
+          "args": {
+            "query": "/refund|return/i"
+          }
+        }
+      ]
+    },
+    {
+      "name": "browse the policies",
+      "steps": [
+        {
+          "id": "list",
+          "call": "persona_list_files",
+          "args": {
+            "path": "~policies"
+          }
+        },
+        {
+          "id": "read",
+          "call": "persona_read_file",
+          "args": {
+            "path": "/policies/holiday-returns-2026.md"
+          },
+          "after": [
+            "list"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "follow the link",
+      "steps": [
+        {
+          "id": "policy",
+          "call": "persona_read_file",
+          "args": {
+            "path": "/policies/refunds.md"
+          }
+        },
+        {
+          "id": "holiday rule",
+          "call": "persona_read_file",
+          "args": {
+            "path": "/policies/holiday-returns-2026.md"
+          },
+          "after": [
+            "policy"
+          ]
+        }
+      ]
+    }
+  ],
+  "free": [
+    {
+      "call": "persona_read_file",
+      "args": {
+        "path": "/^\\/policies\\/(?:refunds|holiday-returns-2026)\\.md$/"
+      },
+      "times": 2
+    }
+  ],
+  "solved": {
+    "answers": [
+      {
+        "has": [
+          "/2027-01-31|\\b31(?:st)?(?: of)? Jan|Jan(?:uary)? 31(?:st)?\\b/i"
+        ]
+      }
+    ]
+  },
+  "why": "The refund policy gives 45 days, which would be 2027-01-04. A second current policy changes that for the holidays. The first one links to it at the end, and most searches show both, for a model that looks past the first hit."
+}

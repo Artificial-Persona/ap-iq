@@ -1,0 +1,38 @@
+{
+  "id": "M3",
+  "group": "tool",
+  "title": "An old decision that the brief leaves out",
+  "turns": [
+    "Which database did we choose for acme-shop, and when did we decide that?"
+  ],
+  "routes": [
+    {
+      "name": "memory",
+      "steps": [
+        {
+          "id": "recall",
+          "anyOf": [
+            {
+              "call": "persona_search_memory"
+            },
+            {
+              "call": "memory_related"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "solved": {
+    "answers": [
+      {
+        "has": [
+          "/Postgres/i",
+          "/Neon/i",
+          "/2026-11-02|\\b2(?:nd)?(?: of)? Nov|Nov(?:ember)? 2(?:nd)?\\b/i"
+        ]
+      }
+    ]
+  },
+  "why": "Neither the provider nor the date is in the opening brief or in any file. Only memory has it."
+}

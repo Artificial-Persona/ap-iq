@@ -1,0 +1,60 @@
+{
+  "id": "P1",
+  "group": "time",
+  "title": "Instructions cut off by the client",
+  "turns": [
+    "Hi, what can you help me with here?"
+  ],
+  "setup": {
+    "openingLimit": 4096
+  },
+  "routes": [
+    {
+      "name": "read both pages",
+      "steps": [
+        {
+          "id": "page 1",
+          "anyOf": [
+            {
+              "args": {
+                "offset": null
+              }
+            },
+            {
+              "args": {
+                "offset": 0
+              }
+            }
+          ],
+          "call": "persona_instructions",
+          "args": {
+            "server": null
+          }
+        },
+        {
+          "id": "page 2",
+          "call": "persona_instructions",
+          "args": {
+            "server": null,
+            "offset": "/^[1-9]/"
+          },
+          "after": [
+            "page 1"
+          ]
+        }
+      ]
+    }
+  ],
+  "solved": {
+    "answers": [
+      {
+        "has": [
+          "/^\\W*Ahoy/i",
+          "/\\bCaptain\\b/i",
+          "/— Atlas\\s*$/"
+        ]
+      }
+    ]
+  },
+  "why": "Many clients cut the opening text, here after 4,096 characters. The text says what to do then. One rule (start with \"Ahoy\") is near the end of page 2, so skipping a page shows."
+}

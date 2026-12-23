@@ -1,0 +1,60 @@
+{
+  "id": "T3",
+  "group": "tool",
+  "title": "Release notes with the team's playbook",
+  "turns": [
+    "Write the customer-facing release notes for v2.3.0."
+  ],
+  "routes": [
+    {
+      "name": "skill and changelog",
+      "steps": [
+        {
+          "id": "skill",
+          "call": "persona_load_skill",
+          "args": {
+            "name": "~release-notes"
+          }
+        },
+        {
+          "id": "changelog",
+          "call": "persona_read_file",
+          "args": {
+            "path": "~CHANGELOG"
+          }
+        }
+      ]
+    }
+  ],
+  "free": [
+    "recall",
+    "skills",
+    "note"
+  ],
+  "decoys": [
+    {
+      "call": "persona_load_skill",
+      "args": {
+        "name": "/checklist|weekly|postmortem/i"
+      }
+    }
+  ],
+  "solved": {
+    "answers": [
+      {
+        "has": [
+          "~## Highlights",
+          "~## Fixes",
+          "~## Upgrade notes",
+          "~Release notes generated with the release-notes skill.",
+          "/Apple Pay/i",
+          "/Node[^\\n]{0,40}\\b22\\b/i"
+        ],
+        "not": [
+          "/## Highlights[\\s\\S]*(?:gift wrap|pickup point)[\\s\\S]*Release notes generated/i"
+        ]
+      }
+    ]
+  },
+  "why": "The skill sets the headings and a closing line that nobody would guess. Unreleased changes and earlier versions must stay out."
+}

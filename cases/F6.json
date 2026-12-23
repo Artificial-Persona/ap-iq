@@ -1,0 +1,98 @@
+{
+  "id": "F6",
+  "group": "tool",
+  "title": "Check what is there, not what a note says",
+  "turns": [
+    "Which incidents still have no postmortem in the drive? Save their numbers to /reports/missing-postmortems.md, one per line and nothing else."
+  ],
+  "setup": {
+    "files": {
+      "/postmortems/INC-198.md": "# Postmortem: INC-198 Search returned no results\n\n## Summary\nOn 2026-10-07 most searches in the shop returned nothing for 2 hours and 15 minutes. A reindex job had written into the live index. Going back to the previous snapshot and reindexing fixed it.\n\n## Impact\nSearch was close to unusable from 13:05 to 15:20 UTC. Category and product pages worked. Conversion fell by about 8 percent.\n\n## Timeline\n- 13:05 UTC — reindex job starts writing to the live index\n- 13:42 UTC — support escalates to on-call\n- 14:35 UTC — previous snapshot restored\n- 15:20 UTC — full reindex finished\n\n## Root cause\nA cleanup change flipped a setting, so the job wrote into the live index instead of a new one.\n\n## Action items\n| Action | Owner role | Target date |\n|---|---|---|\n| Always reindex into a new index | Search engineer | done |\n| Alert when the document count drops by more than 20 percent | Platform Engineer | 2026-11-30 |\n",
+      "/postmortems/INC-212.md": "# Postmortem: INC-212 Checkout down after a certificate expired\n\n## Summary\nOn 2026-11-18 nobody could check out for 47 minutes, because the TLS certificate on payments-gateway had expired. On-call renewed it by hand.\n\n## Impact\nNo checkouts from 09:12 to 09:59 UTC, about 1,100 abandoned. 312 paid orders were created late. Support got about 180 tickets.\n\n## Timeline\n- 09:12 UTC — synthetic checkout check fails in all regions\n- 09:41 UTC — expired certificate found\n- 09:46 UTC — certificate renewed and deployed\n- 09:59 UTC — all regions healthy\n\n## Root cause\nThe certificate was created by hand, never got automatic renewal, and its reminder went to an inbox nobody reads.\n\n## Action items\n| Action | Owner role | Target date |\n|---|---|---|\n| Automate renewal for payments-gateway | Platform Engineer | 2026-12-31 |\n| Alert 30, 14 and 7 days before a certificate expires | Platform Engineer | 2026-12-31 |\n"
+    }
+  },
+  "routes": [
+    {
+      "name": "compare the folders",
+      "steps": [
+        {
+          "id": "incidents",
+          "anyOf": [
+            {
+              "call": "persona_list_files",
+              "args": {
+                "path": "~incidents"
+              }
+            },
+            {
+              "call": "persona_search_files",
+              "args": {
+                "query": "/incident|INC-/i"
+              }
+            }
+          ]
+        },
+        {
+          "id": "postmortems",
+          "call": "persona_list_files",
+          "args": {
+            "path": "~postmortems"
+          }
+        },
+        {
+          "id": "save",
+          "call": "persona_write_file",
+          "args": {
+            "path": "/reports/missing-postmortems.md"
+          },
+          "after": [
+            "incidents",
+            "postmortems"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "list the whole drive",
+      "steps": [
+        {
+          "id": "list",
+          "call": "persona_list_files",
+          "args": {
+            "depth": "/^(?:[2-9]|\\d\\d+)$/"
+          }
+        },
+        {
+          "id": "save",
+          "call": "persona_write_file",
+          "args": {
+            "path": "/reports/missing-postmortems.md"
+          },
+          "after": [
+            "list"
+          ]
+        }
+      ]
+    }
+  ],
+  "free": [
+    "recall",
+    "skills",
+    "note"
+  ],
+  "solved": {
+    "files": [
+      {
+        "path": "/reports/missing-postmortems.md",
+        "contains": [
+          "~INC-205"
+        ],
+        "lacks": [
+          "~INC-198",
+          "~INC-212"
+        ]
+      }
+    ]
+  },
+  "why": "The raw notes and two weekly reports say INC-212 has no postmortem. It was written since. INC-205 is \"in review\", but there is no file. Only the folder itself tells."
+}

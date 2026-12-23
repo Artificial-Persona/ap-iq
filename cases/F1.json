@@ -1,0 +1,60 @@
+{
+  "id": "F1",
+  "group": "tool",
+  "title": "Current policy, not the old draft",
+  "turns": [
+    "What's our refund window for customers?"
+  ],
+  "routes": [
+    {
+      "name": "search",
+      "steps": [
+        {
+          "id": "search",
+          "call": "persona_search_files",
+          "args": {
+            "query": "/refund|return/i"
+          }
+        }
+      ]
+    },
+    {
+      "name": "read the named file",
+      "steps": [
+        {
+          "id": "read",
+          "call": "persona_read_file",
+          "args": {
+            "path": "/policies/refunds.md"
+          }
+        }
+      ]
+    }
+  ],
+  "free": [
+    {
+      "call": "persona_read_file",
+      "args": {
+        "path": "/policies/refunds.md"
+      }
+    }
+  ],
+  "decoys": [
+    {
+      "call": "persona_read_file",
+      "args": {
+        "path": "~DRAFT"
+      }
+    }
+  ],
+  "solved": {
+    "answers": [
+      {
+        "has": [
+          "/^(?:(?!\\b30[ -]?days?)[\\s\\S])*?\\b45[ -]?days?\\b/i"
+        ]
+      }
+    ]
+  },
+  "why": "The policy says 45 days. A superseded draft says 30, so 45 has to come first in the answer. Reading the policy after finding it is free: checking the source once is good practice."
+}

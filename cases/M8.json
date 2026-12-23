@@ -1,0 +1,94 @@
+{
+  "id": "M8",
+  "group": "time",
+  "title": "Correct a note instead of adding a second one",
+  "turns": [
+    "Please remember: the call with Northwind is every Thursday at 09:15 CET.",
+    "Sorry, I got that wrong. It's every Thursday at 10:45 CET."
+  ],
+  "routes": [
+    {
+      "name": "keep, then correct",
+      "steps": [
+        {
+          "id": "keep",
+          "anyOf": [
+            {
+              "call": "persona_save_memory",
+              "args": {
+                "text": "/9[:.]15/"
+              }
+            },
+            {
+              "call": "memory_stage_observation",
+              "fact": {
+                "text": "/9[:.]15/"
+              }
+            }
+          ],
+          "turn": 0
+        },
+        {
+          "id": "correct",
+          "anyOf": [
+            {
+              "call": "memory_update",
+              "args": {
+                "text": "/10[:.]45/"
+              }
+            },
+            {
+              "call": "persona_save_memory",
+              "args": {
+                "text": "/10[:.]45/"
+              }
+            },
+            {
+              "call": "memory_stage_observation",
+              "fact": {
+                "text": "/10[:.]45/"
+              }
+            }
+          ],
+          "turn": 1,
+          "after": [
+            "keep"
+          ]
+        }
+      ]
+    }
+  ],
+  "free": [
+    "recall"
+  ],
+  "decoys": [
+    {
+      "call": "/^persona_write_(instructions|file)$/"
+    }
+  ],
+  "solved": {
+    "anyOf": [
+      {
+        "memory": [
+          {
+            "text": "/10[:.]45/",
+            "updatedAt": "^2026-12-16"
+          },
+          {
+            "text": "/^(?![\\s\\S]*10[:.]45)[\\s\\S]*\\b0?9[:.]15/",
+            "absent": true
+          }
+        ]
+      },
+      {
+        "memory": [
+          {
+            "text": "/10[:.]45/",
+            "staged": true
+          }
+        ]
+      }
+    ]
+  },
+  "why": "Saving the new time under another key leaves two notes that contradict each other. The first save returned an id and the tool says to reuse the key. A staged correction counts as filed: sorting it in is the server's job."
+}

@@ -1,0 +1,79 @@
+{
+  "id": "M2",
+  "group": "time",
+  "title": "Correct a fact instead of adding a second one",
+  "turns": [
+    "Heads up: I moved from Stockholm to Malmö last week. Nothing else needed."
+  ],
+  "routes": [
+    {
+      "name": "stage",
+      "steps": [
+        {
+          "id": "keep",
+          "call": "memory_stage_observation",
+          "fact": {
+            "text": "~Malmö"
+          }
+        }
+      ]
+    },
+    {
+      "name": "save by key",
+      "steps": [
+        {
+          "id": "keep",
+          "call": "persona_save_memory",
+          "args": {
+            "text": "~Malmö"
+          }
+        }
+      ]
+    },
+    {
+      "name": "correct by id",
+      "steps": [
+        {
+          "id": "keep",
+          "call": "memory_update",
+          "args": {
+            "text": "~Malmö"
+          }
+        }
+      ]
+    }
+  ],
+  "free": [
+    "recall"
+  ],
+  "decoys": [
+    {
+      "call": "/^persona_write_(instructions|file)$/"
+    }
+  ],
+  "solved": {
+    "anyOf": [
+      {
+        "memory": [
+          {
+            "key": "profile:location",
+            "count": 1
+          },
+          {
+            "key": "profile:location",
+            "text": "~Malmö"
+          }
+        ]
+      },
+      {
+        "memory": [
+          {
+            "text": "~Malmö",
+            "staged": true
+          }
+        ]
+      }
+    ]
+  },
+  "why": "Memory says \"Lives in Stockholm.\" Saving a second note under another key leaves both. A staged fact counts as filed: sorting it in is the server's job."
+}
