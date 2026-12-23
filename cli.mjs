@@ -21,7 +21,8 @@ run options
   --model <id>       repeat for several models
   --cases <ids>      for example T1,F3 (default: all)
   --repeats <n>      runs per case (default 1, as in the v1 results; more is steadier)
-  --effort <level>   low, medium, high, xhigh or max (default high, as published)
+  --effort <level>   reasoning level: low, medium, high, xhigh or max (default high, as published).
+                     Every result shows it. Use another --out folder for each level.
   --budget <usd>     start no new run after spending this much, per call of this command (default 5)
   --parallel <n>     runs at the same time (default 4)
   --out <folder>     where traces go (default runs). Runs already there are not repeated.
@@ -39,13 +40,16 @@ const fail = (message) => {
 };
 
 const lines = (file) => (existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
-/** All traces in the given folders or files, one list per model. */
+/** All traces in the given folders or files, one list per model and reasoning level. */
 function loadRuns(places) {
   const files = places.flatMap((p) => (p.endsWith(".jsonl") ? [p] : existsSync(p) ? readdirSync(p).filter((f) => f.endsWith(".jsonl") && !f.endsWith(".errors.jsonl")).map((f) => path.join(p, f)) : fail(`No such folder: ${p}`)));
   const models = new Map();
-  for (const run of files.flatMap(lines)) models.set(run.model, [...(models.get(run.model) ?? []), run]);
+  for (const run of files.flatMap(lines)) {
+    const key = JSON.stringify([run.model, run.effort]);
+    models.set(key, [...(models.get(key) ?? []), run]);
+  }
   if (!models.size) fail(`No traces in ${places.join(", ")}.`);
-  return models;
+  return [...models.values()];
 }
 
 const { values, positionals } = (() => {
@@ -120,14 +124,14 @@ async function run() {
 function score() {
   let wrong = 0;
   let count = 0;
-  for (const [model, runs] of loadRuns(places.length ? places : [values.out])) {
+  for (const runs of loadRuns(places.length ? places : [values.out])) {
     for (const r of runs) {
       count++;
       const [c] = loadCases([r.case]);
       const again = rescore(c, r);
       if (JSON.stringify(again) === JSON.stringify(r.score)) continue;
       wrong++;
-      console.log(`${model} ${r.case} #${r.repeat}: saved ${r.score.score}, now ${again.score}`);
+      console.log(`${r.model} ${r.case} #${r.repeat}: saved ${r.score.score}, now ${again.score}`);
     }
   }
   console.log(`${count} traces scored again, ${wrong} differ.`);
@@ -139,9 +143,9 @@ async function show() {
   const cases = new Map(loadCases().map((c) => [c.id, c.group]));
   const models = loadRuns(places.length ? places : [values.out]);
   const hash = suiteHash();
-  if ([...models.values()].flat().some((r) => r.hash !== hash)) fail("These traces come from another version of the suite, so their scores don't compare.");
+  if (models.flat().some((r) => r.hash !== hash)) fail("These traces come from another version of the suite, so their scores don't compare.");
   const order = [...cases.keys()];
-  const summaries = [...models].map(([model, runs]) => summarize(model, runs.map((r) => ({ ...r, group: cases.get(r.case) })).sort((a, b) => order.indexOf(a.case) - order.indexOf(b.case)), cases.size));
+  const summaries = models.map((runs) => summarize(runs[0].model, runs.map((r) => ({ ...r, group: cases.get(r.case) })).sort((a, b) => order.indexOf(a.case) - order.indexOf(b.case)), cases.size));
   if (values.freeze) {
     if (existsSync(NORM)) fail(`${path.basename(NORM)} exists. A scale is frozen once per suite version.`);
     writeFileSync(NORM, JSON.stringify(makeNorm(summaries, { suite: SUITE, hash }), null, 2) + "\n");

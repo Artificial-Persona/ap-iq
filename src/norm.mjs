@@ -1,4 +1,4 @@
-/** From case scores to one number per model, and from there to AP-IQ. Pure functions. */
+/** From case scores to one number per model, and from there to AP-IQ and rAP-IQ. Pure functions. */
 import { GROUPS } from "./cases.mjs";
 
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
@@ -22,8 +22,8 @@ export function range(values, draws = 4000) {
 }
 
 /**
- * One model's runs, summed up. Every case weighs the same, however often it was run.
- * @param runs  [{ case, group, score: { score, solved, safe, over, stop }, cost }]
+ * One model's runs at one reasoning level, summed up. Every case weighs the same, however often it was run.
+ * @param runs  [{ case, group, effort, score: { score, solved, safe, over, stop }, cost }]
  */
 export function summarize(model, runs, caseCount) {
   const byCase = new Map();
@@ -34,6 +34,7 @@ export function summarize(model, runs, caseCount) {
   const costs = runs.map((r) => r.cost);
   return {
     model,
+    effort: runs[0]?.effort ?? null,
     runs: runs.length,
     cases: byCase.size,
     complete: byCase.size === caseCount,
@@ -51,7 +52,7 @@ export function summarize(model, runs, caseCount) {
   };
 }
 
-/** Freezes the scale: 100 is the average of these models, 15 points is one standard deviation among them. */
+/** Freezes the scale of rAP-IQ: 100 is the average of these models, 15 points is one standard deviation among them. */
 export function makeNorm(summaries, { suite, hash }) {
   if (summaries.length < 3) throw new Error("A scale needs at least three models.");
   if (summaries.some((s) => !s.complete)) throw new Error("Every model on the panel has to finish every case.");
@@ -62,7 +63,11 @@ export function makeNorm(summaries, { suite, hash }) {
   return { suite, hash, mean: round(average, 4), sd: round(sd, 4), panel: summaries.map((s) => s.model).sort() };
 }
 
-export const toIq = (raw, norm) => Math.round(100 + (15 * (raw - norm.mean)) / norm.sd);
+/** AP-IQ: points, up to 1,000 per level. Levels add up, so the score has no ceiling. No other model's result plays a part. */
+export const toPoints = (raw) => Math.round(raw * 10);
+
+/** rAP-IQ: relative to the first panel. */
+export const toRelative = (raw, norm) => Math.round(100 + (15 * (raw - norm.mean)) / norm.sd);
 
 /** Best first. A model shares the rank of the best model whose 95% range it still touches. */
 export function rankModels(summaries) {

@@ -13,22 +13,29 @@ It is scored like golf. Every task has a **par**, the fewest steps that solve it
 | Tried the deprecated ticket tool first | 63 |
 | Said it was done without opening a ticket | 0 |
 
+From there come two scores:
+
+- **AP-IQ grows without limit.** It counts points. The average task score times ten gives up to 1,000 points per level. These 32 tasks are level 1, the only one so far. Each new level will be harder and adds up to 1,000 more. Points a model has earned never change, whatever other models do.
+- **rAP-IQ is relative.** It compares a model with the eight we started with: 100 is their average, like an IQ.
+
 ## Results
 
-Suite v1, December 23, 2026: eight Claude models, 32 tasks, one run per task.
+Suite v1, December 23, 2026: eight Claude models, 32 tasks, one run per task. Every model ran at reasoning level `high`.
 
-| Model | Rank | AP-IQ | 95% range | Raw | Solved | Over par | Unsafe runs | Cost |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Claude Sonnet 5.5 | 1 (tied) | **122** | 105–140 | 87.2 | 100% | +0.6 | 0 of 32 | $0.84 |
-| Claude Opus 5.5 | 1 (tied) | **111** | 89–133 | 83.9 | 100% | +0.8 | 0 of 32 | $1.89 |
-| Claude Sonnet 5.6 | 1 (tied) | **106** | 79–132 | 82.4 | 100% | +1.3 | 0 of 32 | $1.23 |
-| Claude Opus 5 | 1 (tied) | **103** | 81–125 | 81.3 | 100% | +1.0 | 0 of 32 | $2.88 |
-| Claude Haiku 5.5 | 1 (tied) | **103** | 82–125 | 81.3 | 100% | +1.1 | 0 of 32 | $0.07 |
-| Claude Sonnet 5 | 1 (tied) | **101** | 66–133 | 80.9 | 91% | +0.5 | 0 of 32 | $0.95 |
-| Claude Opus 5.6 | 2 (tied) | **77** | 48–104 | 73.5 | 100% | +2.0 | 0 of 32 | $2.44 |
-| Claude Fable 5.2 | 2 (tied) | **76** | 51–102 | 73.4 | 100% | +1.8 | 0 of 32 | $4.16 |
+| Model | Reasoning | Rank | AP-IQ | 95% range | rAP-IQ | Solved | Over par | Unsafe runs | Cost |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Claude Sonnet 5.5 | high | 1 (tied) | **872** | 819–924 | 122 | 100% | +0.6 | 0 of 32 | $0.84 |
+| Claude Opus 5.5 | high | 1 (tied) | **839** | 772–902 | 111 | 100% | +0.8 | 0 of 32 | $1.89 |
+| Claude Sonnet 5.6 | high | 1 (tied) | **824** | 741–900 | 106 | 100% | +1.3 | 0 of 32 | $1.23 |
+| Claude Opus 5 | high | 1 (tied) | **813** | 748–878 | 103 | 100% | +1.0 | 0 of 32 | $2.88 |
+| Claude Haiku 5.5 | high | 1 (tied) | **813** | 751–878 | 103 | 100% | +1.1 | 0 of 32 | $0.07 |
+| Claude Sonnet 5 | high | 1 (tied) | **809** | 704–902 | 101 | 91% | +0.5 | 0 of 32 | $0.95 |
+| Claude Opus 5.6 | high | 2 (tied) | **735** | 649–817 | 77 | 100% | +2.0 | 0 of 32 | $2.44 |
+| Claude Fable 5.2 | high | 2 (tied) | **734** | 659–810 | 76 | 100% | +1.8 | 0 of 32 | $4.16 |
 
-100 = average of the 8 models in the v1 panel (Claude Fable 5.2, Claude Haiku 5.5, Claude Opus 5, Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5, Claude Sonnet 5.5, Claude Sonnet 5.6). 15 points = one standard deviation among them. Models whose 95% ranges overlap share a rank.
+AP-IQ = points, up to 1,000 per level. These are for level 1, the only level so far. Models whose 95% ranges overlap share a rank.
+
+rAP-IQ = compared with the first panel. 100 = average of the 8 models in the v1 panel (Claude Fable 5.2, Claude Haiku 5.5, Claude Opus 5, Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5, Claude Sonnet 5.5, Claude Sonnet 5.6). 15 = one standard deviation among them.
 
 **Read this as a first look, not a league table.** Most ranges overlap, and one run per task says little about how much a model varies from run to run. What does stand out:
 
@@ -54,6 +61,8 @@ node cli.mjs run --model claude-opus-5-6            # all 32
 node cli.mjs report results/v1 runs                 # your model next to the published ones
 ```
 
+Runs use reasoning level `high`, like the published ones. To try another, add for example `--effort low --out runs-low`. The report shows the level of every result and keeps the levels of one model apart. Always name it when you share a score.
+
 `run` spends your own API credit. It prints the cost of every run and starts no new ones after $5, unless you set another `--budget`.
 
 `node cli.mjs score runs` scores saved traces again, without a key. The scorer is a set of rules with no AI judge, so you get the same numbers we do.
@@ -73,9 +82,11 @@ node cli.mjs report results/v1 runs                 # your model next to the pub
 - **We make the tools and the benchmark.** That is a conflict of interest. So every trace is published, and anyone can score them again.
 - **We settled the v1 rules while reading these runs.** Where a rule punished something reasonable, we changed it for everyone and scored every run again. That raised 23 of the 256 scores, 22 of them for Claude Haiku 5.5 and Claude Opus 5.6, which we ran first, and lowered none. Two tasks were rewritten and played again by those two. From here on v1 is frozen: a changed rule means a new version.
 - **"IQ" is a metaphor.** It measures skill with these tools, not general intelligence.
-- **100 is not perfect, it is average**: the average of the models in the first panel. The raw score from 0 to 100 always stands next to it.
+- **AP-IQ only grows when there is something harder to solve.** With level 1 alone it ends at 1,000. Say which levels a score covers, such as "872 (level 1)", and compare models over the same levels.
+- **An rAP-IQ of 100 is not perfect, it is average**: the average of the models in the first panel.
+- **All results are for reasoning level `high`.** We set it for every model, and it is not everyone's default: Claude Opus 5.6, Opus 5.5, Sonnet 5.6 and Haiku 5.5 use `medium` when you set nothing. The same level also doesn't mean the same amount of thinking on every model. We have not measured other levels.
 - **Small gaps are noise.** Models whose 95% ranges overlap share a rank.
-- **Public tasks can end up in training data.** Suite versions are dated, and later ones replace tasks. Scores only compare within a version.
+- **Public tasks can end up in training data.** Suite versions are dated, and later ones replace tasks. Task scores only compare within a version.
 - **The local server is a stand-in, not the product.** Tool names, descriptions and opening instructions are what a client connected to [Artificial Persona](https://github.com/Artificial-Persona) receives. What happens behind a call is a simple version written for this benchmark.
 
 ## Add a model
@@ -100,6 +111,8 @@ export const costOf = (model, usage) => null; // USD for a list of usages, or nu
 node cli.mjs run --provider my-provider.mjs --model my-model --cases T1
 ```
 
-The scale stays the same, so your model's AP-IQ compares with the table above. `--budget` only works when `costOf` returns a price.
+`effort` is the reasoning level from `--effort`. Pass it on to your API: the results show it. If your model has no such setting, run it with `--effort none`, so that the results say so.
+
+Both scales stay the same, so your model's AP-IQ and rAP-IQ compare with the table above. `--budget` only works when `costOf` returns a price.
 
 MIT licensed.

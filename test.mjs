@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { GROUPS, loadCases, loadPlayers, suiteHash } from "./src/cases.mjs";
 import { MAX_CALLS, playCase, rescore, systemPrompt } from "./src/loop.mjs";
-import { makeNorm, range, rankModels, summarize, toIq } from "./src/norm.mjs";
+import { makeNorm, range, rankModels, summarize, toPoints, toRelative } from "./src/norm.mjs";
 import { createPersona, loadFixture, SURFACE } from "./src/persona.mjs";
 import { decoyFirst, doNothing, scripted, tryEverything } from "./src/players.mjs";
 import { connectModel, costOf, MODELS } from "./src/providers/anthropic.mjs";
-import { report } from "./src/report.mjs";
+import { report, reportData } from "./src/report.mjs";
 import { checkSolved, matchCall, matchValue, scoreRun } from "./src/score.mjs";
 import { connect } from "./src/server.mjs";
 
@@ -310,15 +314,23 @@ test("cost", () => {
 
 const summary = (model, scores) => summarize(model, scores.map((score, i) => ({ case: `C${i}`, group: "tool", cost: 0.1, score: { score, solved: score > 0, safe: true, over: 1, stop: "done" } })), scores.length);
 
-test("the panel's average is 100 and one standard deviation is 15", () => {
+test("rAP-IQ: the panel's average is 100 and one standard deviation is 15", () => {
   const panel = [summary("a", [40, 60]), summary("b", [60, 80]), summary("c", [80, 100])];
   const norm = makeNorm(panel, { suite: "v1", hash: "h" });
-  const iqs = panel.map((s) => toIq(s.raw, norm));
+  const iqs = panel.map((s) => toRelative(s.raw, norm));
   assert.equal(iqs[1], 100);
   assert.equal(Math.round((iqs[0] + iqs[1] + iqs[2]) / 3), 100);
-  assert.equal(toIq(norm.mean + norm.sd, norm), 115);
+  assert.equal(toRelative(norm.mean + norm.sd, norm), 115);
   assert.throws(() => makeNorm([panel[0], panel[0], panel[0]], { suite: "v1", hash: "h" }), /too close/);
   assert.throws(() => makeNorm([...panel, { ...panel[0], complete: false }], { suite: "v1", hash: "h" }), /finish every case/);
+});
+
+test("AP-IQ: a flawless level is 1,000 points, and other models don't change a score", () => {
+  assert.deepEqual([0, 50, 87.15, 100].map(toPoints), [0, 500, 872, 1000]);
+  const one = summary("a", [40, 60]);
+  const points = (list) => reportData(list, null).models.find((m) => m.id === "a").iq;
+  assert.equal(points([one]), 500);
+  assert.equal(points([one, summary("b", [100, 100]), summary("c", [90, 100])]), 500);
 });
 
 test("every case weighs the same, however often it ran", () => {
@@ -335,12 +347,30 @@ test("ranges are repeatable, and overlapping models are tied", () => {
   assert.deepEqual(ranked.map((r) => [r.model, r.rank, r.tied]), [["top", 1, true], ["wide", 1, true], ["low", 3, false]]);
 });
 
-test("the report always shows the raw score, the range and what 100 means", () => {
+test("the report always shows both scores, the range and what 100 means", () => {
   const panel = [summary("claude-opus-5-6", [80, 100]), summary("b", [60, 80]), summary("c", [40, 60])];
   const names = { "claude-opus-5-6": MODELS["claude-opus-5-6"].name };
   const text = report(panel, makeNorm(panel, { suite: "v1", hash: "h" }), names);
-  for (const part of ["AP-IQ", "95% range", "Raw", "Claude Opus 5.6", "100 = average of the 3 models in the v1 panel"]) assert.ok(text.includes(part), part);
-  assert.match(report(panel, null, names), /No scale yet/);
+  for (const part of ["| AP-IQ |", "| rAP-IQ |", "95% range", "up to 1,000 per level", "Claude Opus 5.6", "100 = average of the 3 models in the v1 panel"]) assert.ok(text.includes(part), part);
+  assert.match(report(panel, null, names), /No rAP-IQ yet/);
+});
+
+test("the report states the reasoning level and never mixes two levels of one model", () => {
+  const root = fileURLToPath(new URL(".", import.meta.url));
+  const folder = mkdtempSync(path.join(tmpdir(), "ap-iq-"));
+  try {
+    const published = readFileSync(path.join(root, "results/v1/claude-haiku-5-5.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    writeFileSync(path.join(folder, "claude-haiku-5-5.jsonl"), published.map((r) => JSON.stringify({ ...r, effort: "low" })).join("\n"));
+    const show = (...args) => execFileSync(process.execPath, ["cli.mjs", "report", "results/v1", folder, ...args], { cwd: root, encoding: "utf8" });
+    const text = show();
+    for (const level of ["low", "high"]) assert.ok(text.includes(`| Claude Haiku 5.5 | ${level} |`), level);
+    assert.match(text, /\| Score by group, 0 to 100 \|.*Claude Haiku 5\.5 \((low|high)\)/);
+    const { models } = JSON.parse(show("--json"));
+    assert.deepEqual(models.filter((m) => m.id === "claude-haiku-5-5").map((m) => [m.effort, m.runs]).sort(), [["high", 32], ["low", 32]]);
+    assert.equal(models.length, 9);
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
 });
 
 test("the published results: every trace scores the same again, and the README shows their numbers", () => {
@@ -354,6 +384,7 @@ test("the published results: every trace scores the same again, and the README s
     assert.deepEqual(runs.map((r) => r.case), cases.map((c) => c.id), f);
     for (const r of runs) {
       assert.equal(r.hash, norm.hash);
+      assert.equal(r.effort, "high", "README.md and METHOD.md say so");
       assert.deepEqual(rescore(byId.get(r.case), r), r.score, `${f} ${r.case}`);
     }
     return summarize(f.replace(".jsonl", ""), runs.map((r) => ({ ...r, group: byId.get(r.case).group })), cases.length);
