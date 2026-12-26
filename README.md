@@ -1,3 +1,15 @@
+<p align="center">
+  <a href="https://artificialpersona.org"><img src="assets/banner.png" alt="AP-IQ: Right tool. Right time. Fewest tries. An open benchmark for portable context." width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://artificialpersona.org/bench">Results</a> ·
+  <a href="https://artificialpersona.org/articles/ap-iq-first-results">Article</a> ·
+  <a href="METHOD.md">Method</a> ·
+  <a href="https://artificialpersona.org">Artificial Persona</a> ·
+  <a href="LICENSE">MIT License</a>
+</p>
+
 # AP-IQ
 
 **Artificial Persona Intelligence Quotient: how well does a model use portable context?**
